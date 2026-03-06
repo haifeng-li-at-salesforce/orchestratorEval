@@ -1,0 +1,100 @@
+{
+  "description": "CAMA rental property app - extraction, template selection, user confirmation, and completion (4+ tool invocations)",
+  "orchestratorToolName": "cama-project-manager",
+  "completionToolName": "cama-completion",
+  "timeout": 600000,
+  "termination": {
+    "maxToolInvocations": 6,
+    "completionPattern": "workflow has concluded|workflow closed|workflow has completed",
+    "failurePatterns": ["fatal error", "workflow failed"],
+    "timeoutMs": 600000
+  },
+  "preconfiguredInputs": [
+    {
+      "triggerPattern": "acknowledge the explanation|respond in the affirmative",
+      "response": "Yes, the rental-app template looks good. Please proceed.",
+      "label": "User confirms template selection"
+    }
+  ],
+  "stepCaptures": [
+    {
+      "stepNumber": 1,
+      "description": "Intent extraction - orchestrator extracts user intent, platform, and app type from the prompt",
+      "input": {
+        "userInput": {
+          "kind": "initial_user_utterance",
+          "verbatim_content": "Create a Salesforce mobile app for iOS to assist with my rental property business..."
+        }
+      },
+      "expectedOutput": {
+        "orchestrationInstructionsPrompt": "Extract userIntent, platform, appType from the user request"
+      }
+    },
+    {
+      "stepNumber": 2,
+      "description": "Template selection - orchestrator receives extracted properties and returns best-fit template",
+      "input": {
+        "userInput": {
+          "kind": "tool_resumption",
+          "payload": {
+            "extractedProperties": {
+              "userIntent": "Create App",
+              "platform": "iOS",
+              "appType": "*"
+            }
+          },
+          "workflowStateData": {
+            "thread_id": "*"
+          }
+        }
+      },
+      "expectedOutput": {
+        "orchestrationInstructionsPrompt": "Select best template based on extracted properties"
+      }
+    },
+    {
+      "stepNumber": 3,
+      "description": "User confirmation - orchestrator presents template rationale and asks user to acknowledge",
+      "input": {
+        "userInput": {
+          "kind": "tool_resumption",
+          "payload": {
+            "appId": "rental-app",
+            "rationale": "*",
+            "wantsAgentforce": false
+          },
+          "workflowStateData": {
+            "thread_id": "*"
+          }
+        }
+      },
+      "expectedOutput": {
+        "orchestrationInstructionsPrompt": "Present the template rationale to the user and ask them to acknowledge in the affirmative or negative"
+      }
+    },
+    {
+      "stepNumber": 4,
+      "description": "User confirmation forwarded - LLM passes the affirmative response back to the orchestrator",
+      "input": {
+        "userInput": {
+          "kind": "tool_resumption",
+          "payload": {
+            "userUtterance": "Yes, the rental-app template looks good. Please proceed."
+          },
+          "workflowStateData": {
+            "thread_id": "*"
+          }
+        }
+      },
+      "expectedOutput": {
+        "orchestrationInstructionsPrompt": "Present options for next tasks the user can perform"
+      }
+    }
+  ],
+  "assertions": {
+    "minSteps": 4,
+    "maxSteps": 7,
+    "expectedOutcome": "completion",
+    "expectedUserInteractions": 0
+  }
+}

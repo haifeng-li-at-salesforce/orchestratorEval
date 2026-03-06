@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug cama-rental-app",
+      "runtimeExecutable": "op",
+      "runtimeArgs": [
+        "run",
+        "--env-file=.env",
+        "--",
+        "${workspaceFolder}/node_modules/.bin/vitest",
+        "run",
+        "--config",
+        "langsmith.vitest.config.ts",
+        "--no-file-parallelism",
+        "-t",
+        "cama-rental-app"
+      ],
+      "env": {
+        "TEST_MODEL": "claude-4-sonnet",
+        "CLIENT": "CLAUDE_CODE"
+      },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/../lgpt-core/**",
+        "${workspaceFolder}/node_modules/@sfdc-internal/adk-eval/**"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/dist/**/*.js",
+        "${workspaceFolder}/../lgpt-core/packages/eval/dist/**/*.js"
+      ],
+      "sourceMaps": true,
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "timeout": 600000
+    }
+  ]
+}

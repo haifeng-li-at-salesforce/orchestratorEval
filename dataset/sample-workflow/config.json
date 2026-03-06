@@ -1,0 +1,29 @@
+{
+  "description": "Sample orchestrator workflow - replace with your real test case",
+  "orchestratorToolName": "sfmobile-native-project-manager",
+  "timeout": 600000,
+  "termination": {
+    "maxToolInvocations": 50,
+    "completionPattern": "workflow has concluded",
+    "failurePatterns": ["fatal error", "workflow failed"],
+    "timeoutMs": 600000
+  },
+  "preconfiguredInputs": [
+    {
+      "triggerPattern": "app name|project name",
+      "response": "MyTestApp",
+      "label": "App name"
+    },
+    {
+      "triggerPattern": "confirm|proceed|continue",
+      "response": "yes",
+      "label": "Confirmation"
+    }
+  ],
+  "assertions": {
+    "minSteps": 3,
+    "maxSteps": 30,
+    "expectedOutcome": "completion",
+    "expectedUserInteractions": 2
+  }
+}
