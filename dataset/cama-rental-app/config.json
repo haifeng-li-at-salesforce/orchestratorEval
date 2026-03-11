@@ -1,7 +1,7 @@
 {
   "description": "CAMA rental property app - extraction, template selection, user confirmation, and completion (4+ tool invocations)",
   "orchestratorToolName": "cama-project-manager",
-  "completionToolName": "cama-completion",
+  "additionalToolNames": ["cama-completion"],
   "timeout": 600000,
   "termination": {
     "maxToolInvocations": 6,
@@ -14,9 +14,14 @@
       "triggerPattern": "acknowledge the explanation|respond in the affirmative",
       "response": "Yes, the rental-app template looks good. Please proceed.",
       "label": "User confirms template selection"
+    },
+    {
+      "triggerPattern": "present options.*next task|next task.*perform|what.*do next",
+      "response": "I'm done, please close the workflow.",
+      "label": "User finishes workflow"
     }
   ],
-  "stepCaptures": [
+  "toolCaptures": [
     {
       "stepNumber": 1,
       "description": "Intent extraction - orchestrator extracts user intent, platform, and app type from the prompt",
@@ -26,8 +31,8 @@
           "verbatim_content": "Create a Salesforce mobile app for iOS to assist with my rental property business..."
         }
       },
-      "expectedOutput": {
-        "orchestrationInstructionsPrompt": "Extract userIntent, platform, appType from the user request"
+      "output": {
+        "guidancePrompt": "Extract userIntent, platform, appType from the user request"
       }
     },
     {
@@ -48,8 +53,8 @@
           }
         }
       },
-      "expectedOutput": {
-        "orchestrationInstructionsPrompt": "Select best template based on extracted properties"
+      "output": {
+        "guidancePrompt": "Select best template based on extracted properties"
       }
     },
     {
@@ -68,8 +73,8 @@
           }
         }
       },
-      "expectedOutput": {
-        "orchestrationInstructionsPrompt": "Present the template rationale to the user and ask them to acknowledge in the affirmative or negative"
+      "output": {
+        "guidancePrompt": "Present the template rationale to the user and ask them to acknowledge in the affirmative or negative"
       }
     },
     {
@@ -86,14 +91,67 @@
           }
         }
       },
-      "expectedOutput": {
-        "orchestrationInstructionsPrompt": "Present options for next tasks the user can perform"
+      "output": {
+        "guidancePrompt": "Present options for next tasks the user can perform"
+      }
+    },
+    {
+      "stepNumber": 5,
+      "description": "Workflow close - LLM passes the 'I'm done' response back to the orchestrator, which re-enters extraction with undefined utterance",
+      "input": {
+        "userInput": {
+          "kind": "tool_resumption",
+          "payload": {
+            "userUtterance": "I'm done, please close the workflow."
+          },
+          "workflowStateData": {
+            "thread_id": "*"
+          }
+        }
+      },
+      "output": {
+        "guidancePrompt": "Extract userIntent, platform, appType or close/complete the workflow"
+      }
+    },
+    {
+      "stepNumber": 6,
+      "description": "End workflow extraction - orchestrator extracts 'End Workflow' intent and directs Claude to call cama-completion",
+      "input": {
+        "userInput": {
+          "kind": "tool_resumption",
+          "payload": {
+            "extractedProperties": {
+              "userIntent": "End Workflow",
+              "platform": null,
+              "appType": null
+            }
+          },
+          "workflowStateData": {
+            "thread_id": "*"
+          }
+        }
+      },
+      "output": {
+        "guidancePrompt": "Invoke cama-completion tool to close the workflow"
+      }
+    },
+    {
+      "stepNumber": 7,
+      "toolName": "cama-completion",
+      "description": "Workflow completion - cama-completion tool closes the workflow",
+      "input": {
+        "workflowStateData": {
+          "thread_id": "*"
+        }
+      },
+      "output": {
+        "guidancePrompt": "Workflow has completed successfully"
       }
     }
   ],
   "assertions": {
-    "minSteps": 4,
-    "maxSteps": 7,
+    "minSteps": 5,
+    "maxSteps": 9,
     "expectedOutcome": "completion",
     "expectedUserInteractions": 0
   }

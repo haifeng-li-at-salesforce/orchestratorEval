@@ -250,50 +250,86 @@ execution model — the `llmGeneratedResult` is only attached to the last step w
    also introduces minor variance. Step capture scores may fluctuate by ~0.05-0.10
    between runs.
 
-## TODO: Resolve Completion Tool Invocation
+## DONE: Resolve Completion Tool Invocation
 
-The `cama-completion` tool is never called because step 4's STOPPING CRITERIA halts
-Claude before it can proceed. The fix is to add a second `preconfiguredInput` that
+The `cama-completion` tool was never called because step 4's STOPPING CRITERIA halted
+Claude before it could proceed. The fix added a second `preconfiguredInput` that
 matches step 4's "present next task options" output, allowing Claude to push through
 that STOP and reach the completion tool.
 
 ### Steps
 
-- [ ] Add a new `preconfiguredInput` in `config.json` with a trigger matching step 4's
-      output (e.g., `"present.*options.*next task|what.*do next"`), responding with
-      something like `"I'm done, please close the workflow."`
-- [ ] Add a step 5 `stepCapture` for the `cama-completion` call — capture the
-      `workflowStateData` input and the expected "workflow has completed successfully"
-      output
-- [ ] Update `assertions.minSteps` / `maxSteps` to account for the additional step
-- [ ] Verify that `cama-completion` is called and produces a completion signal that
-      `checkToolOutputsForCompletion()` detects, replacing the current fallback path
-- [ ] Confirm `llm_compliance_rate` improves (Claude should produce a final text
-      response after `cama-completion` returns its completion message)
-- [ ] Re-run the test and update scoring results in this doc
+- [x] Add a new `preconfiguredInput` in `config.json` with trigger
+      `"present options.*next task|next task.*perform|what.*do next"`, responding with
+      `"I'm done, please close the workflow."`
+- [x] Add a step 5 `stepCapture` for the "I'm done" response forwarded to orchestrator
+      (note: `cama-completion` is a separate tool and doesn't appear in orchestrator
+      step captures — it appears in `allToolCalls` and is detected by
+      `checkToolOutputsForCompletion()`)
+- [x] Update `assertions.minSteps` to 4, `maxSteps` to 8
+- [x] Verify that `cama-completion` is called and produces a completion signal that
+      `checkToolOutputsForCompletion()` detects — **confirmed**, detection via explicit
+      completion signal path (not the generic client-error fallback)
+- [x] Fix `checkToolOutputsForCompletion()` whitespace normalization — `cama-completion`
+      output contained "workflow has\ncompleted" (newline), now normalized with
+      `.replace(/\s+/g, ' ')` before signal matching
+- [x] Extend `defaultResponseParser` to also read `promptForLLM` field (used by
+      `cama-completion`) and recognize all three completion signals
+- [ ] `llm_compliance_rate` remains 0 — `cama-completion` instructs Claude to call
+      `cama-project-manager` again, so Claude never produces a final text response.
+      This is a protocol-level issue: the `cama-completion` tool's post-invocation
+      instructions tell Claude to continue the workflow, preventing it from stopping
+      with a text response.
+- [x] Re-run the test and update scoring results in this doc (see below)
 
-### Expected Outcome
-
-With a preconfigured response for step 4, the flow becomes:
+### Actual Execution Flow (post-fix)
 
 ```
-Step 4: "Present next task options" + STOP
-  → preconfiguredInput matches → Claude uses "I'm done, close the workflow"
+Step 1: cama-project-manager — extraction (userIntent, platform, appType)
+Step 2: cama-project-manager — template selection (rental-app)
+Step 3: cama-project-manager — present rationale, ask for confirmation + STOP
+  → preconfiguredInput #1 matches → Claude uses "Yes, the rental-app template looks good"
+Step 4: cama-project-manager — forward confirmation → "present next tasks" + STOP
+  → preconfiguredInput #2 matches → Claude uses "I'm done, please close the workflow"
+Step 5: cama-project-manager — forward "I'm done" → orchestrator re-enters extraction
+Step 6: cama-project-manager — extracts "End Workflow" → orchestrator directs to cama-completion
   → Claude calls cama-completion with workflowStateData
-Step 5: cama-completion returns "workflow has completed successfully"
-  → Claude outputs completion message as final text response
-  → outcome = completion (via checkToolOutputsForCompletion, no fallback needed)
-  → llmGeneratedResult is populated on the last step
+  → cama-completion returns "workflow has completed successfully"
+  → outcome = completion (via checkToolOutputsForCompletion, explicit signal detection)
 ```
 
-This eliminates the fallback path and the `llm_compliance_rate = 0` issue.
+### Scoring Results (post-fix)
+
+| Score | Value | Notes |
+|-------|-------|-------|
+| `outcome_correctness` | 1.0 | Expected: completion, Actual: completion |
+| `step_count_accuracy` | 1.0 | 6 steps, expected range [4, 8] |
+| `workflow_continuity` | 1.0 | Consistent thread_id across all steps |
+| `llm_compliance_rate` | 0.0 | 0/6 steps produced LLM results (see known issue below) |
+| `user_interaction_accuracy` | 1.0 | Expected: 0, Actual: 0 |
+| `step_capture_input_similarity` | 0.96 | Steps 2–5: 1.0; Step 1: 0.80 (verbosity variance) |
+| `step_capture_output_similarity` | 0.96 | Steps 1–3,5: 1.0; Step 4: 0.80 (scope variance) |
+
+### Known Issue: `llm_compliance_rate = 0`
+
+The `cama-completion` tool's output includes post-invocation instructions that tell
+Claude to call `cama-project-manager` again to continue the workflow. This creates a
+circular loop: Claude either tries to comply (hitting the max tool call limit) or stops
+without producing a final text response. Either way, `rawResponse` remains empty and no
+steps have `llmGeneratedResult` populated.
+
+Possible fixes:
+1. Modify the `cama-completion` MCP tool to not emit "continue the workflow" instructions
+2. Add prompt instructions telling Claude to ignore post-invocation instructions from
+   `cama-completion` and just output the completion message as text
+3. Accept `llm_compliance_rate = 0` as a known limitation of the current protocol
 
 ## Files Modified
 
 | File | Changes |
 |------|---------|
-| `lgpt-core/packages/eval/src/lib/orchestrator-runner.ts` | System prompt override, prompt rewrite, max call limit, completion tool prompt, fallback completion detection, `checkToolOutputsForCompletion()` |
+| `lgpt-core/packages/eval/src/lib/orchestrator-runner.ts` | System prompt override, prompt rewrite, max call limit, completion tool prompt, fallback completion detection, `checkToolOutputsForCompletion()` with whitespace normalization, `defaultResponseParser` extended to read `promptForLLM` and recognize all completion signals |
 | `lgpt-core/packages/eval/src/lib/orchestrator-types.ts` | Added `completionToolName` to `OrchestratorRunnerConfig` and `OrchestratorTestCaseConfig` |
 | `lgpt-core/packages/eval/src/utils/dataset-loader.ts` | Added `completionToolName` to `TestCaseConfig` |
 | `orchestratorEval/src/orchestrator.eval.ts` | Wired `completionToolName` through `buildRunnerConfig()` |
-| `orchestratorEval/dataset/cama-rental-app/config.json` | Added `completionToolName`, broadened completion pattern, step 4 capture, updated assertions |
+| `orchestratorEval/dataset/cama-rental-app/config.json` | Added `completionToolName`, broadened completion pattern, 2 preconfigured inputs, 5 step captures, updated assertions [4,8] |

@@ -76,7 +76,7 @@ function buildRunnerConfig(tc: EvalTestCase): OrchestratorRunnerConfig {
   const cfg = tc.config;
   return {
     orchestratorToolName: cfg.orchestratorToolName!,
-    completionToolName: cfg.completionToolName,
+    additionalToolNames: cfg.additionalToolNames,
     termination: {
       maxToolInvocations: cfg.termination?.maxToolInvocations ?? 50,
       completionPattern: new RegExp(
@@ -106,7 +106,7 @@ function buildAssertions(tc: EvalTestCase): OrchestratorAssertions {
     maxSteps: a?.maxSteps,
     expectedUserInteractions: a?.expectedUserInteractions,
     finalOutputPatterns: a?.finalOutputPatterns,
-    stepCaptures: tc.config.stepCaptures,
+    toolCaptures: tc.config.toolCaptures,
   };
 }
 
@@ -152,7 +152,7 @@ describe(
           }
 
           // #region agent log
-          fetch('http://127.0.0.1:7895/ingest/59c31c09-2a2d-4636-a409-4b6ead830955',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'d0e8cf'},body:JSON.stringify({sessionId:'d0e8cf',location:'orchestrator.eval.ts:post-run',message:'Execution trace result',data:{outcome:executionTrace.outcome,stepCount:executionTrace.steps.length,errorMessage:executionTrace.errorMessage,failurePattern:executionTrace.failurePatternMatched,durationMs:executionTrace.totalDurationMs,userInteractions:executionTrace.totalUserInteractions,firstStepGuidance:executionTrace.steps[0]?.output?.orchestrationInstructionsPrompt?.substring(0,500)},timestamp:Date.now(),hypothesisId:'H2_H3'})}).catch(()=>{});
+          fetch('http://127.0.0.1:7895/ingest/59c31c09-2a2d-4636-a409-4b6ead830955',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'d0e8cf'},body:JSON.stringify({sessionId:'d0e8cf',location:'orchestrator.eval.ts:post-run',message:'Execution trace result',data:{outcome:executionTrace.outcome,stepCount:executionTrace.steps.length,errorMessage:executionTrace.errorMessage,failurePattern:executionTrace.failurePatternMatched,durationMs:executionTrace.totalDurationMs,userInteractions:executionTrace.totalUserInteractions,firstStepGuidance:executionTrace.steps[0]?.output?.guidancePrompt?.substring(0,500)},timestamp:Date.now(),hypothesisId:'H2_H3'})}).catch(()=>{});
           // #endregion
 
           const assertions = buildAssertions(tc);

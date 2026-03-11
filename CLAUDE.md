@@ -17,6 +17,7 @@ TEST_MODEL=claude-4-sonnet op run --env-file='.env' -- npm test -- sample-workfl
 
 # With a specific client
 TEST_MODEL=claude-4-sonnet CLIENT=CURSOR op run --env-file='.env' -- npm test -- sample-workflow
+TEST_MODEL=claude-4-sonnet CLIENT=CLAUDE_CODE op run --env-file='.env' -- npm test -- -t cama-rental-app
 
 # Run unit tests (no model/secrets needed)
 npm run test:unit
