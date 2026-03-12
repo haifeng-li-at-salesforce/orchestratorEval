@@ -1,6 +1,6 @@
 # Orchestrator Eval
 
-Test project for evaluating MCP orchestrator workflows using `@sfdc-internal/adk-eval`.
+Test project for evaluating MCP orchestrator workflows and deploy operations using `@sfdc-internal/adk-eval`.
 
 ## Setup
 
@@ -29,7 +29,11 @@ dataset/
     config.json     # Orchestrator configuration (see below)
 ```
 
-### config.json structure
+There are two types of test cases, determined by the config.json fields present:
+
+### Orchestrator config.json (multi-step workflow)
+
+Uses `orchestratorToolName` — runs a multi-step orchestrator loop via `OrchestratorRunner`.
 
 ```json
 {
@@ -58,10 +62,29 @@ dataset/
 }
 ```
 
+### Deploy config.json (single-shot MCP tool call)
+
+Uses `deployToolName` — runs a single MCP tool call via `McpToolRunner` (e.g., deploying metadata to a Salesforce org).
+
+```json
+{
+  "deployToolName": "deploy_metadata",
+  "description": "What this test case validates",
+  "targetOrg": "org-username@example.com",
+  "sourceDir": "force-app/main/default/...",
+  "timeout": 300000,
+  "assertions": {
+    "expectedOutcome": "completion",
+    "successPatterns": ["success|succeeded|completed"],
+    "failurePatterns": ["failed", "timed out"]
+  }
+}
+```
+
 ## Running Tests
 
 ```bash
-# Run all orchestrator eval test cases
+# Run all eval test cases (orchestrator + deploy)
 TEST_MODEL=claude-4-sonnet op run --env-file='.env' -- npm test
 
 # Run a specific test case by name

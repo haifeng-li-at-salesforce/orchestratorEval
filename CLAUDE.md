@@ -37,11 +37,16 @@ npm run build
 - `vitest.config.ts` — unit tests (`src/**/*.test.ts`), default reporter
 
 ### Eval Flow
-`src/orchestrator.eval.ts` is the single eval runner. It:
+`src/orchestrator.eval.ts` is the orchestrator eval runner. It:
 1. Discovers test cases from `dataset/` via `discoverTestCases()` — each subdirectory with `prompt.md` + `config.json` is a test case
 2. Filters to orchestrator cases (those with `orchestratorToolName` in config)
 3. For each case: creates `OrchestratorRunner`, calls `runner.run(prompt)`, scores with `scoreOrchestratorTrace()`
 4. Reports to LangSmith via `logOutputs()` and `wrapEvaluator()`
+
+`src/deploy.eval.ts` is the deploy eval runner. It:
+1. Discovers test cases with `deployToolName` in config (e.g., `deploy_metadata`)
+2. Uses `McpToolRunner` for single-shot MCP tool calls (not multi-step orchestration)
+3. Calls the salesforce-dx MCP server to deploy metadata to a target org
 
 ### OrchestratorRunner Loop (from @sfdc-internal/adk-eval)
 The runner implements a multi-step loop: call orchestrator MCP tool → parse guidance → check termination → match preconfigured user inputs → have LLM process guidance → feed output back. Terminates on: completion pattern, failure pattern, max invocations, or timeout.
@@ -59,6 +64,7 @@ dataset/{TestCaseName}/
 - `.env` uses 1Password `op://` references for Einstein/xGen API keys
 - `TEST_MODEL` is passed at the command line, not stored in `.env`
 - `scripts/setup-test-model-validation.ts` runs before tests to fail fast on invalid model names
+- `force-app/` is gitignored — generated Salesforce metadata output lives there but should not be committed
 
 ### Key Imports from @sfdc-internal/adk-eval
 - `OrchestratorRunner`, `createOrchestratorRunner` — the execution engine
