@@ -74,6 +74,16 @@ TEST_MODEL=claude-4-sonnet CLIENT=CURSOR op run --env-file='.env' -- npm test --
 npm run test:unit
 ```
 
+## Troubleshooting
+
+### `NODE_ENV=test` and MCP servers
+
+Vitest sets `NODE_ENV=test` automatically. Some MCP server executables (e.g., the older
+`sf-mcp-server`) crash when `NODE_ENV=test` is set in the environment. If you see MCP
+server startup failures during eval runs, check whether the server is sensitive to
+`NODE_ENV`. The current `@salesforce/mcp@latest` via `a4d-mcp-wrapper.js` handles this
+correctly, but a different server may not.
+
 ## Scoring Dimensions
 
 Each test case is scored across these dimensions:

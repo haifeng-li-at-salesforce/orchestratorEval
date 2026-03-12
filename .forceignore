@@ -1,0 +1,20 @@
+# List files or directories below to ignore during SFDX source push/pull/deploy/retrieve
+# More info: https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_exclude_source.htm
+
+# LWC configuration files
+**/jsconfig.json
+**/.eslintrc.json
+
+# LWC Jest tests
+**/__tests__/**
+
+# Node/eval harness
+node_modules/
+dist/
+dataset/
+src/
+scripts/
+docs/
+*.eval.ts
+*.test.ts
+*.config.ts

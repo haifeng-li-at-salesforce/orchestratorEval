@@ -12,7 +12,7 @@
   "preconfiguredInputs": [
     {
       "triggerPattern": "acknowledge the explanation|respond in the affirmative",
-      "response": "Yes, the rental-app template looks good. Please proceed.",
+      "response": "Yes, the rentalApp template looks good. Please proceed.",
       "label": "User confirms template selection"
     },
     {
@@ -28,7 +28,7 @@
       "input": {
         "userInput": {
           "kind": "initial_user_utterance",
-          "verbatim_content": "Create a Salesforce mobile app for iOS to assist with my rental property business..."
+          "verbatim_content": "Create a Salesforce mobile app for iOS to assist with my rental property business by invoking the cama-project-manager tool"
         }
       },
       "output": {
@@ -64,7 +64,7 @@
         "userInput": {
           "kind": "tool_resumption",
           "payload": {
-            "appId": "rental-app",
+            "appId": "rentalApp",
             "rationale": "*",
             "wantsAgentforce": false
           },
@@ -84,7 +84,7 @@
         "userInput": {
           "kind": "tool_resumption",
           "payload": {
-            "userUtterance": "Yes, the rental-app template looks good. Please proceed."
+            "userUtterance": "Yes, the rentalApp template looks good. Please proceed."
           },
           "workflowStateData": {
             "thread_id": "*"

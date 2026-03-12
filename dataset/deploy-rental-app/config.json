@@ -1,0 +1,20 @@
+{
+  "description": "Deploy rentalApp digital experience to DeliveryAPI org via Salesforce DX MCP deploy_metadata tool",
+  "deployToolName": "deploy_metadata",
+  "targetOrg": "epic.in.c8d5fa8e117a@orgfarm.salesforce.com",
+  "sourceDir": "force-app/main/default/digitalExperiences/experiencecontainer/rentalApp",
+  "projectDir": "/Users/haifeng.li/webdev/orchestratorEval",
+  "timeout": 300000,
+  "assertions": {
+    "expectedOutcome": "completion",
+    "successPatterns": [
+      "deploy",
+      "success|succeeded|completed|done"
+    ],
+    "failurePatterns": [
+      "\"status\"\\s*:\\s*\"failure\"",
+      "\\bfailed\\b",
+      "\\btimed out\\b"
+    ]
+  }
+}

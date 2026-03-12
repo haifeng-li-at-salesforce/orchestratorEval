@@ -1,0 +1,1 @@
+Use the `mcp__salesforce-dx__deploy_metadata` MCP tool to deploy the digital experience metadata at source directory `{{sourceDir}}` to the Salesforce org `{{targetOrg}}`. The project directory is `{{projectDir}}`.
