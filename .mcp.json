@@ -6,7 +6,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "/Users/haifeng.li/webdev/khawkins/cama-mcp-server/dist/src/index.js"
+        "/Users/haifeng.li/webdev/cama-mcp-server/dist/src/index.js"
       ],
       "env": {
         "LOG_LEVEL": "debug",
