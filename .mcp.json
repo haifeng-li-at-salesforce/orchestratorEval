@@ -12,20 +12,6 @@
         "LOG_LEVEL": "debug",
         "PROJECT_DIR": "/Users/haifeng.li/webdev/orchestratorEval"
       }
-    },
-    "salesforce-dx": {
-      "type": "stdio",
-      "timeout": 600,
-      "command": "node",
-      "args": [
-        "/Users/haifeng.li/Library/Application Support/Code/User/globalStorage/salesforce.salesforcedx-einstein-gpt/MCP/a4d-mcp-wrapper.js",
-        "@salesforce/mcp@latest",
-        "--orgs",
-        "epic.in.c8d5fa8e117a@orgfarm.salesforce.com",
-        "--toolsets",
-        "orgs,metadata",
-        "--allow-non-ga-tools"
-      ]
     }
   }
 }

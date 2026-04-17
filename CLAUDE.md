@@ -10,15 +10,15 @@ This is an evaluation harness for MCP orchestrator workflows. It uses `@sfdc-int
 
 ```bash
 # Run eval tests (requires TEST_MODEL and op for secrets)
-TEST_MODEL=claude-4-sonnet op run --env-file='.env' -- npm test
+TEST_MODEL=claude-4-5-sonnet op run --env-file='.env' -- npm test
 
 # Run a specific test case by filename match
-TEST_MODEL=claude-4-sonnet op run --env-file='.env' -- npm test -- sample-workflow
+TEST_MODEL=claude-4-5-sonnet op run --env-file='.env' -- npm test -- sample-workflow
 
 # With a specific client
-TEST_MODEL=claude-4-sonnet CLIENT=CURSOR op run --env-file='.env' -- npm test -- sample-workflow
-TEST_MODEL=claude-4-sonnet CLIENT=CLAUDE_CODE op run --env-file='.env' -- npm test -- -t cama-rental-app
-TEST_MODEL=claude-4-sonnet CLIENT=CLAUDE_CODE op run --env-file='.env' -- npm test -- -t deploy-rental-app
+TEST_MODEL=claude-4-5-sonnet CLIENT=CURSOR op run --env-file='.env' -- npm test -- sample-workflow
+TEST_MODEL=claude-4-5-sonnet CLIENT=CLAUDE_CODE op run --env-file='.env' -- npm test -- -t cama-rental-app
+TEST_MODEL=claude-4-5-sonnet CLIENT=CLAUDE_CODE op run --env-file='.env' -- npm test -- -t deploy-rental-app
 
 # Run unit tests (no model/secrets needed)
 npm run test:unit
@@ -29,6 +29,8 @@ npx tsc --noEmit
 # Build
 npm run build
 ```
+
+Note: `TEST_MODEL=claude-4-sonnet` (Bedrock `claude-sonnet-4-20250514`) currently fails with a 500 from the Salesforce Bedrock gateway — its extended-thinking contract rejects assistant messages whose first content block is `tool_use`, and Claude Code 2.1.110's stream-json replay doesn't prepend a `thinking` block. Use `claude-4-5-sonnet` (Bedrock `claude-sonnet-4-5-20250929`) instead. Other `TEST_MODEL` values with a `CLAUDE_CODE` binding: `opus-4.5`. See `utils/models.ts` in `@sfdc-internal/adk-eval` for the full registry.
 
 ## Architecture
 

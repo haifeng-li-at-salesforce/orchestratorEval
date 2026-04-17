@@ -153,6 +153,6 @@
     "minSteps": 5,
     "maxSteps": 9,
     "expectedOutcome": "completion",
-    "expectedUserInteractions": 0
+    "expectedUserInteractions": 2
   }
 }

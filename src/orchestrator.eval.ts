@@ -136,10 +136,7 @@ describe(
           const runnerConfig = buildRunnerConfig(tc);
           const runner = new OrchestratorRunner(runnerConfig);
 
-          // #region agent log
-          fetch('http://127.0.0.1:7895/ingest/59c31c09-2a2d-4636-a409-4b6ead830955',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'d0e8cf'},body:JSON.stringify({sessionId:'d0e8cf',location:'orchestrator.eval.ts:pre-run',message:'Runner config and env',data:{toolName:runnerConfig.orchestratorToolName,maxInvocations:runnerConfig.termination.maxToolInvocations,claudeUseLocalSettings:process.env.CLAUDE_CODE_USE_LOCAL_SETTINGS,claudeSettingsJson:process.env.CLAUDE_CODE_SETTINGS_JSON,claudePermissionsAllow:process.env.CLAUDE_CODE_PERMISSIONS_ALLOW,claudeEnabledServers:process.env.CLAUDE_CODE_ENABLED_MCPJSON_SERVERS,enableDiagnostics:process.env.ENABLE_DIAGNOSTIC_MCP_EVAL_LOGS,preserveTraces:process.env.PRESERVE_MCP_TRACE_FILES},timestamp:Date.now(),hypothesisId:'H1_H4'})}).catch(()=>{});
-          // #endregion
-
+         
           const executionTrace = await trace(inputs.name, async () => runner.run(inputs.prompt))();
 
           console.log(`[orchestrator-eval] Outcome: ${executionTrace.outcome}`);
@@ -150,10 +147,6 @@ describe(
           if (executionTrace.errorMessage) {
             console.error(`[orchestrator-eval] Error: ${executionTrace.errorMessage}`);
           }
-
-          // #region agent log
-          fetch('http://127.0.0.1:7895/ingest/59c31c09-2a2d-4636-a409-4b6ead830955',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'d0e8cf'},body:JSON.stringify({sessionId:'d0e8cf',location:'orchestrator.eval.ts:post-run',message:'Execution trace result',data:{outcome:executionTrace.outcome,stepCount:executionTrace.steps.length,errorMessage:executionTrace.errorMessage,failurePattern:executionTrace.failurePatternMatched,durationMs:executionTrace.totalDurationMs,userInteractions:executionTrace.totalUserInteractions,firstStepGuidance:executionTrace.steps[0]?.output?.guidancePrompt?.substring(0,500)},timestamp:Date.now(),hypothesisId:'H2_H3'})}).catch(()=>{});
-          // #endregion
 
           const assertions = buildAssertions(tc);
           const scores = await scoreOrchestratorTrace(executionTrace, assertions);
