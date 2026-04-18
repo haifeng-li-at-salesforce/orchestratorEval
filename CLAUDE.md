@@ -4,7 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Does
 
-This is an evaluation harness for MCP orchestrator workflows. It uses `@sfdc-internal/adk-eval` (linked via `file:../lgpt-core/packages/eval`) to run multi-step orchestrator tools, capture execution traces, and score them against assertions. Results are reported to LangSmith.
+This is an evaluation harness for MCP orchestrator workflows. It uses `@sfdc-internal/adk-eval` to run multi-step orchestrator tools, capture execution traces, and score them against assertions. Results are reported to LangSmith.
+
+## Dependencies
+
+By default, this project uses the published `@sfdc-internal/adk-eval` package from Salesforce's internal Nexus registry.
+
+**Current version**: 2.96.0 (includes OrchestratorRunner support, published April 2, 2026)
+
+**Known issue**: Newer versions (2.103.x) have broken dependencies on Nexus — they require `@sfdc-internal/adk-skills@2.103.x` which hasn't been published yet (latest adk-skills is 2.96.0). Stick with 2.96.0 until the dependency mismatch is resolved.
+
+For local development of adk-eval:
+
+```bash
+# Link to local adk-eval repo (for simultaneous development)
+npm install --save file:../lgpt-core/packages/eval
+
+# Switch back to published version
+# 1. Edit package.json: "@sfdc-internal/adk-eval": "2.96.0"
+# 2. Remove symlink and lockfile:
+rm -rf node_modules/@sfdc-internal/adk-eval package-lock.json
+# 3. Reinstall:
+npm install
+```
+
+Note: Your npmrc must point to `https://nexus-proxy.repo.local.sfdc.net/nexus/content/groups/npm-all/` (check with `npmrc` command).
 
 ## Commands
 

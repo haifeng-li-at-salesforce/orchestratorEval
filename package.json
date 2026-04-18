@@ -10,7 +10,8 @@
     "test:unit": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@sfdc-internal/adk-eval": "file:../lgpt-core/packages/eval",
+    "@sfdc-internal/adk-core": "^2.96.0",
+    "@sfdc-internal/adk-eval": "2.96.0",
     "dotenv": "^16.4.5",
     "zod": "^3.24.2"
   },
